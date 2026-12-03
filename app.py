@@ -32,11 +32,12 @@ import claude_clips
 from source_captions import public_caption_words
 WORKSPACE = ROOT.parent
 TOOLS = WORKSPACE / ".video-tools" / "bin"
-PYTHON = TOOLS / "python"
-FFMPEG = WORKSPACE / "clipzure-2026-11-18" / "bin" / "ffmpeg"
+PYTHON = Path(sys.executable)
+_LEGACY_FFMPEG = WORKSPACE / "clipzure-2026-11-18" / "bin" / "ffmpeg"
+FFMPEG = _LEGACY_FFMPEG if _LEGACY_FFMPEG.exists() else Path(shutil.which("ffmpeg") or "/missing/ffmpeg")
 MODEL = WORKSPACE / "clipzure-2026-11-18" / "turbo-model"
-YTDLP = ROOT / "yt-dlp_macos"
-DENO = ROOT / "deno"
+YTDLP = ROOT / "yt-dlp_macos" if (ROOT / "yt-dlp_macos").exists() else Path(shutil.which("yt-dlp") or "/missing/yt-dlp")
+DENO = ROOT / "deno" if (ROOT / "deno").exists() else Path(shutil.which("deno") or "/missing/deno")
 JOBS = ROOT / "jobs"
 JOBS.mkdir(exist_ok=True)
 MAX_UPLOAD = 512 * 1024 * 1024
@@ -57,7 +58,7 @@ def run(args, *, timeout=None, capture=True):
 
 def local_model():
     from faster_whisper import WhisperModel
-    return WhisperModel(str(MODEL), device="cpu", compute_type="int8", cpu_threads=6)
+    return WhisperModel(str(MODEL) if MODEL.exists() else "small", device="cpu", compute_type="int8", cpu_threads=6)
 
 
 def stamp(t: float) -> str:
@@ -885,8 +886,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    if not PYTHON.exists() or not FFMPEG.exists() or not MODEL.exists() or not YTDLP.exists():
-        raise SystemExit("ClipZura needs its local video tools, downloader, and caption model in the workspace.")
+    if not FFMPEG.exists() or not YTDLP.exists():
+        raise SystemExit("Run setup.command to install ClipZura's video tools first.")
     print("ClipZura is ready at http://127.0.0.1:8765", flush=True)
     print("Local only: this server is bound to 127.0.0.1. Close it with Ctrl+C.", flush=True)
     ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()

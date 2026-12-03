@@ -13,6 +13,7 @@ studio-jobs/
 studio-assets/
 local-ai/
 .swift-cache/
+.venv/
 
 # Downloaded tools and compiled binary; install or rebuild locally.
 deno

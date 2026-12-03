@@ -4,7 +4,9 @@ ClipZura accepts authorized YouTube/Twitch links, public Google Drive videos, an
 
 ## Start
 
-Run `start.command`, then open http://127.0.0.1:8765. Keep the Terminal process running; Ctrl+C stops it. The app binds only to 127.0.0.1 and uses this workspace's local video tools and speech model.
+On a fresh Mac clone, run `setup.command` once, then `start.command` and open http://127.0.0.1:8765. Setup creates `.venv`, installs the Python dependencies and FFmpeg through Homebrew if needed, and copies the example local configuration. Keep the Terminal process running; Ctrl+C stops it. Python 3.9 or newer, macOS Command Line Tools, and internet access are required for setup. The smaller Whisper caption model downloads automatically on first transcription, so the first clip takes longer. `yt-dlp` is installed in `.venv`; Deno is optional but may be needed if YouTube changes its verification rules.
+
+Clipping, captions, and the basic 3D Mac renderer work after setup. The experimental ComfyUI/Wan and Kokoro voices require their separate large models in `local-ai/`; they are not downloaded by `setup.command`. Gemini and Claude features require their own connected accounts or keys. TikTok automation needs your chat ID and TikTok handle entered in `automation-config.json`, plus a signed-in TikTok browser. This clone is a local app, not a hosted website.
 
 ## Selecting short moments
 
@@ -48,7 +50,7 @@ Background AI checks are off to save tokens. Click Start to queue one batch, the
 
 ## GitHub code backup
 
-The repository excludes generated videos, source downloads, AI models, binaries, the active TikTok account configuration, and all run history. A fresh clone is a code backup; to run it, restore the local tools, speech model, and Mac-specific dependencies described above. Copy `automation-config.example.json` to `automation-config.json` and fill in the local Codex chat ID and TikTok handle. Keep API keys out of Git and connect Gemini from the local UI when needed.
+The repository excludes generated videos, source downloads, large AI models, binaries, the active TikTok account configuration, and all run history. Run `setup.command` after cloning. Keep API keys out of Git and connect Gemini from the local UI when needed.
 
 Start/Stop require a per-server nonce and reject cross-origin requests. No general prompt or arbitrary shell-command endpoint is exposed. `automation-config.json` binds this local queue to its Codex chat and account. `auto-runs/worker-health.json` records the worker connection and its latest real check. Manual mode requires a message in this Codex chat to pick up a queued batch. Browser access and any required login/confirmation must be available to complete it. Standalone `codex exec` runs do not inherit this chat's browser access, so they are not used for publishing.
 

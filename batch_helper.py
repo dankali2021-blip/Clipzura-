@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import time
 from urllib.request import Request, urlopen
 
@@ -80,10 +81,12 @@ def run_local(state, url):
     if state['settings'].get('use_gemini') and not server.get('gemini_review_ready'):
         raise ValueError('Reconnect Gemini in ClipZura before starting a Gemini-enabled batch.')
     app = automation.ROOT
-    command = [str(app / 'yt-dlp_macos'), '--quiet', '--no-warnings', '--no-playlist',
+    downloader = app / 'yt-dlp_macos' if (app / 'yt-dlp_macos').exists() else Path(shutil.which('yt-dlp') or '/missing/yt-dlp')
+    command = [str(downloader), '--quiet', '--no-warnings', '--no-playlist',
                '--dump-single-json', '--skip-download', '--socket-timeout', '25',
-               '--js-runtimes', 'deno:' + str(app / 'deno'),
                '--extractor-args', 'youtube:player_client=default,web_embedded', url]
+    deno = app / 'deno' if (app / 'deno').exists() else Path(shutil.which('deno') or '/missing/deno')
+    if deno.exists(): command[1:1] = ['--js-runtimes', 'deno:' + str(deno)]
     result = subprocess.run(command, capture_output=True, text=True, timeout=90)
     if result.returncode:
         raise ValueError('ClipZura could not verify this public YouTube video: ' + result.stderr.strip()[-400:])

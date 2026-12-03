@@ -4,13 +4,15 @@ import re
 import threading
 import time
 import math
+import shutil
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 JOBS = ROOT / 'studio-jobs'
 JOBS.mkdir(exist_ok=True)
-FFMPEG = ROOT.parent / 'clipzure-2026-11-18/bin/ffmpeg'
+_LEGACY_FFMPEG = ROOT.parent / 'clipzure-2026-11-18/bin/ffmpeg'
+FFMPEG = _LEGACY_FFMPEG if _LEGACY_FFMPEG.exists() else Path(shutil.which('ffmpeg') or '/missing/ffmpeg')
 ID = re.compile(r'^[a-f0-9]{24}$')
 VOICE_MODELS={'Kokoro Michael':'am_michael','Kokoro Fenrir':'am_fenrir','Kokoro George':'bm_george'}
 VOICES = {'Samantha', 'Daniel', 'Karen'} | set(VOICE_MODELS)
