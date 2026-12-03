@@ -32,6 +32,8 @@ New exports use Lanczos resizing, gentle luminance sharpening before captions, a
 
 Finished batches have editable posting text and copy buttons. A `?job=<id>` URL reopens saved results, including older batches. Review captions, context, disclosures, and source permissions before posting.
 
+The Dashboard shows finished batch and export totals from local job files, not social account analytics. Each new clip shows a 0–100 **moment score** derived from the local selector; it is a ranking aid, not a prediction of views or engagement. Open **Edit this clip** to trim or center zoom a rendered clip and export another MP4 without changing the original. Existing burned captions remain in that edit. This is a small editor, not a drag-and-drop timeline.
+
 YouTube imports use bundled official yt-dlp and Deno (`ClipZura/deno`); keep both current as YouTube changes. Private, restricted, or login-required sources may not work. Failed jobs show recovery advice and save details in `jobs/<id>/error-log.txt`.
 
 ## Checks

@@ -320,6 +320,26 @@ def with_post_copy(state: dict, job_id: str) -> dict:
     return result
 
 
+def moment_score(raw: float | None) -> int | None:
+    """Display a bounded selection heuristic, not a prediction of views."""
+    if raw is None:
+        return None
+    return max(1, min(100, round(15 + 4 * float(raw))))
+
+
+def local_dashboard() -> dict:
+    batches = clips = 0
+    for statefile in JOBS.glob('*/state.json'):
+        try:
+            state = json.loads(statefile.read_text())
+        except (OSError, ValueError):
+            continue
+        if state.get('status') == 'done':
+            batches += 1
+            clips += len(state.get('clips', []))
+    return {'batches': batches, 'clips': clips, 'studio_videos': sum(j.get('status') == 'done' for j in studio_jobs.list_jobs())}
+
+
 def plan_clip_windows(total: float, count: int, length: int | None, *, series=False,
                       series_start=0.0, sample_extra=False, rng=None):
     """Plan independent lengths, or consecutive variable-length series parts."""
@@ -655,6 +675,7 @@ def process_job(job_id: str, form: dict, uploaded: Path | None):
                 post_copy["description"] = f"Part {part} — {title[:120]}\nFollow for more!"
                 post_copy["hashtags"].insert(0, f"#Part{part}")
             ready.append({"name": out.name, "srt": out.with_suffix(".srt").name, "seconds": round(clip["duration"]), "part": part,
+                          "moment_score": moment_score(clip.get('score')),
                           "captions": style != "none", "framing": framing, "finish_moment": finish_moment,
                           "complete_scenes": complete_scenes, "words": len(clip["words"]),
                           "whole_chapters": whole_chapters,
@@ -691,6 +712,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == '/api/dashboard':
+            self.send_bytes(json.dumps(local_dashboard()).encode(), 'application/json'); return
         if path == "/":
             self.send_bytes((ROOT / "index.html").read_text().replace("__AUTOMATION_NONCE__", AUTOMATION_NONCE).encode(), "text/html; charset=utf-8"); return
         if path in ('/studio.css', '/studio.js'):
@@ -743,6 +766,46 @@ class Handler(BaseHTTPRequestHandler):
         self.send_bytes(b"Not found", status=404)
 
     def do_POST(self):
+        if self.path == '/api/edit':
+            hosts = ('127.0.0.1:8765', 'localhost:8765')
+            if (self.headers.get('Host') not in hosts
+                    or self.headers.get('Origin') not in tuple('http://' + h for h in hosts)
+                    or not secrets.compare_digest(self.headers.get('X-ClipZura-Nonce', ''), AUTOMATION_NONCE)):
+                self.send_bytes(b'{"error":"Open ClipZura on this Mac and try again."}', 'application/json', 403); return
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= 2048 or self.headers.get('Content-Type') != 'application/json':
+                    raise ValueError('Invalid edit request.')
+                body = json.loads(self.rfile.read(size))
+                jid, name = str(body['job']), str(body['name'])
+                if not re.fullmatch(r'[a-f0-9]{24}', jid): raise ValueError('Invalid clip batch.')
+                state = json.loads((JOBS / jid / 'state.json').read_text())
+                if name not in {c.get('name') for c in state.get('clips', [])}:
+                    raise ValueError('Choose a finished ClipZura clip.')
+                source = JOBS / jid / name
+                start, end = float(body['start']), float(body['end'])
+                duration = ffmpeg_duration(source)
+                if not 0 <= start < end <= duration + .1 or end - start < 1:
+                    raise ValueError('Keep at least one second inside the clip.')
+                zoom = float(body.get('zoom', 1))
+                if not 1 <= zoom <= 1.5: raise ValueError('Zoom must be between 1× and 1.5×.')
+                out = JOBS / jid / ('ClipZura-Edit-' + uuid.uuid4().hex[:8] + '.mp4')
+                vf = 'scale=1080:1920' if zoom == 1 else (
+                    f'scale=ceil(1080*{zoom}/2)*2:ceil(1920*{zoom}/2)*2,'
+                    'crop=1080:1920')
+                try:
+                    run([str(FFMPEG), '-y', '-hide_banner', '-loglevel', 'error',
+                         '-ss', str(start), '-i', str(source), '-t', str(end-start),
+                         '-vf', vf, '-c:v', 'libx264', '-preset', 'fast', '-crf', '17',
+                         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
+                         '-movflags', '+faststart', str(out)], timeout=max(120, int((end-start)*12)))
+                except Exception:
+                    out.unlink(missing_ok=True)
+                    raise
+                self.send_bytes(json.dumps({'name': out.name, 'url': f'/media/{jid}/{out.name}'}).encode(), 'application/json')
+            except (KeyError, ValueError, OSError, subprocess.SubprocessError) as exc:
+                self.send_bytes(json.dumps({'error': processing_error(exc)}).encode(), 'application/json', 400)
+            return
         if self.path == '/api/gemini/connect':
             global GEMINI_SESSION_KEY
             local_hosts = ('127.0.0.1:8765', 'localhost:8765')

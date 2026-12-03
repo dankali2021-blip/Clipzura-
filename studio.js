@@ -1,11 +1,13 @@
 (() => {
   const byId = id => document.getElementById(id);
-  const names = {clips:'CLIP STUDIO',shop:'TIKTOK SHOP',story:'3D STORIES',library:'VIDEO LIBRARY'};
+  const names = {dashboard:'DASHBOARD',clips:'CLIP STUDIO',shop:'TIKTOK SHOP',story:'3D STORIES',library:'VIDEO LIBRARY'};
   let templates = {}, jobs = [], timer = null, freeReady=false, referenceReady=false, librarySignature=null;
   const watched = new Map();
   function switchMode(mode) {
     if (!names[mode]) mode='clips';
     document.querySelectorAll('.workspace').forEach(p=>p.classList.toggle('hidden',p.id!=='workspace-'+mode));
+    document.querySelector('.hero').classList.toggle('hidden',mode==='dashboard');
+    document.querySelector('.mode-grid').classList.toggle('hidden',mode==='dashboard');
     document.querySelectorAll('[data-mode]').forEach(b=>{
       b.classList.toggle('selected',b.dataset.mode===mode);
       b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
@@ -13,9 +15,14 @@
     byId('currentModeName').textContent=names[mode];
     history.replaceState(null,'',location.pathname+location.search+'#'+mode);
     if(mode==='library') refresh();
+    if(mode==='dashboard') fetch('/api/dashboard').then(r=>r.json()).then(d=>{
+      byId('dashBatches').textContent=d.batches;
+      byId('dashClips').textContent=d.clips;
+      byId('dashStudio').textContent=d.studio_videos;
+    }).catch(()=>{byId('dashBatches').textContent='—';});
   }
   document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>switchMode(b.dataset.mode)));
-  document.querySelector('.studio-brand').addEventListener('click',e=>{e.preventDefault();switchMode('clips');});
+  document.querySelector('.studio-brand').addEventListener('click',e=>{e.preventDefault();switchMode('dashboard');});
   window.addEventListener('hashchange',()=>switchMode(location.hash.slice(1)));
   function words() {
     const n=byId('storyScript').value.trim().split(/\s+/).filter(Boolean).length;
