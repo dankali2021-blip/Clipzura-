@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090b12" />
+  <title>ClipZura — your creative studio</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090b12; --panel:#11141e; --line:#252a39; --muted:#9aa2b7; --text:#f4f6ff; --blue:#8d7bff; --mint:#75f0cb; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 70% -10%,#22234b 0,transparent 34%),var(--bg); color:var(--text); font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .wrap { max-width:1120px; margin:auto; padding:28px 28px 72px; }
+    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ffffff12; padding:0 0 26px; }
+    .brand { display:flex; gap:12px; align-items:center; font-weight:800; font-size:20px; letter-spacing:-.5px; }
+    .mark { width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#9888ff,#62e5c4);color:#11131d;font-size:19px;box-shadow:0 4px 24px #8d7bff3c; }
+    .local { color:#b9c1d5; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:7px 11px; }
+    .local i { display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:50%;margin-right:7px; }
+    .hero { padding:55px 0 31px; max-width:740px; }
+    .eyebrow { color:var(--mint);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.6px; }
+    h1 { font-size:clamp(38px,6vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:12px 0 16px; }
+    h1 span { background:linear-gradient(90deg,#afa3ff,#79edcf);color:transparent;background-clip:text; }
+    .hero p { color:#aeb5c8;font-size:17px;max-width:620px;margin:0; }
+    .autocard{margin-bottom:22px}.autorun{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.autorun p{margin:6px 0;font-size:13px}.autostatus{color:var(--mint);font-weight:700}.autolinks a{color:var(--mint);margin-right:14px}.autostop{border:1px solid #5c3c47;background:#291820;color:#ffc9d1;border-radius:8px;padding:7px 12px;cursor:pointer}
+    .layout { display:grid;grid-template-columns:minmax(0,1.04fr) minmax(290px,.76fr);gap:20px;align-items:start; }
+    .card { background:linear-gradient(180deg,#141824,#10131c);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 50px #0002; }
+    .card h2 {font-size:17px;margin:0 0 4px;letter-spacing:-.2px}.sub {font-size:13px;color:var(--muted);margin:0 0 18px;}
+    .tabs { display:flex;gap:8px;margin-bottom:12px; }
+    .tab { color:#b4bbcf;background:#0c0f17;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer; }
+    .tab.active { color:white;border-color:#8274ee;background:#211e38; }
+    .input-wrap { position:relative; }
+    input[type=url],input[type=text],input[type=number],select { width:100%;height:46px;border-radius:10px;background:#0b0e16;border:1px solid #303648;color:var(--text);padding:0 13px;font:inherit;outline:none; }
+    input:focus,select:focus {border-color:#9184ff;box-shadow:0 0 0 3px #9184ff20;}
+    input::placeholder {color:#737b90;}
+    .drop { min-height:120px;border:1px dashed #424a60;border-radius:12px;background:#0c0f17;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;transition:.18s; }
+    .drop:hover,.drop.drag {border-color:#9d8fff;background:#17152a;}
+    .drop strong {display:block;font-size:14px}.drop small {display:block;color:var(--muted);margin-top:4px;font-size:12px}
+    .fileicon {font-size:21px;color:#b6aaff;margin-bottom:4px}
+    .field {margin-top:17px}.label {font-size:13px;font-weight:650;display:block;margin:0 0 7px;color:#e8eaf3}
+    .grid2 {display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .tip {font-size:12px;color:#8e96a9;margin-top:7px;}
+    .primary { width:100%;height:49px;margin-top:21px;border:0;border-radius:11px;background:linear-gradient(100deg,#9985ff,#6edfc7);color:#11131b;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 26px #8877fd20;transition:transform .15s,filter .15s; }
+    .primary:hover {transform:translateY(-1px);filter:brightness(1.06)}.primary:disabled{opacity:.55;cursor:wait;transform:none}
+    .fine { font-size:11px;color:#777f93;text-align:center;margin:11px 0 0; }
+    .side {display:grid;gap:14px;}
+    .preview {padding:18px;background:linear-gradient(140deg,#161827,#12151e);border:1px solid var(--line);border-radius:18px;}
+    .previewhead {display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.previewhead strong{font-size:14px}.badge{font-size:11px;color:#bcb1ff;background:#292343;border:1px solid #40376d;border-radius:999px;padding:4px 8px;}
+    .phone { width:min(100%,220px);aspect-ratio:9/16;margin:auto;border:6px solid #242938;border-radius:24px;background:radial-gradient(ellipse at 45% 44%,#484364 0,transparent 60%),linear-gradient(155deg,#171c29,#080a10);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden; }
+    .gameframe {width:96%;height:57%;background:linear-gradient(120deg,#303547,#1c2530 45%,#454154);border:1px solid #ffffff30;border-radius:4px;box-shadow:0 10px 38px #0008;position:relative;display:grid;place-items:center;color:#ffffff70;font-size:11px;letter-spacing:2px; }
+    .phone:not(.fit-preview) .gameframe{height:100%;width:100%;border:0;border-radius:0;}
+    .phone.black-preview{background:#000}.phone.black-preview .gameframe{height:42%;width:100%;border:0;border-radius:0}.phone.black-preview .capdemo{background:transparent;top:75%;color:white}.phone.black-preview .capdemo b{color:white}
+    .capdemo {position:absolute;left:8px;right:8px;top:72%;background:#05060aaa;text-align:center;padding:9px 3px;border-radius:3px;font-weight:900;font-size:12px;line-height:1.15;text-shadow:0 2px 2px black;}.capdemo b{color:#ffe05e}
+    .watermark {position:absolute;bottom:14px;left:14px;color:#ffffff45;font-size:9px;letter-spacing:.5px;}
+    .process {padding:17px;border:1px solid var(--line);border-radius:15px;background:#11141e;}.process strong{font-size:14px}.steps {list-style:none;padding:12px 0 0;margin:0;display:grid;gap:10px;}.steps li{display:flex;gap:10px;align-items:center;color:#a6aec2;font-size:13px}.num{width:22px;height:22px;display:grid;place-items:center;flex:none;border:1px solid #33394a;border-radius:50%;color:#9da4b6;font-size:11px}.steps li.on{color:#eef0f8}.steps li.on .num{border-color:#8f81ff;background:#29233f;color:#d1c9ff}.steps li.done .num{color:#13221c;background:var(--mint);border-color:var(--mint);}
+    .results {margin-top:18px;display:none;}.results.show{display:block}.results h2{margin:0 0 4px;font-size:20px}.resultlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:17px;}
+    .clip {padding:12px;border:1px solid var(--line);border-radius:14px;background:#11141e;min-width:0;}.clip video{display:block;width:100%;max-height:420px;aspect-ratio:9/16;object-fit:contain;background:#07080d;border-radius:9px;}.cliptitle{font-weight:700;font-size:14px;margin:10px 0 2px}.meta{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;margin-top:10px}.actions a{flex:1;display:block;text-align:center;text-decoration:none;font-size:13px;font-weight:700;border-radius:8px;padding:9px 7px;color:#11131b;background:var(--mint)}.actions a.secondary{background:#242838;color:#e7eafa;border:1px solid #343b4e}
+    .postcopy{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.postcopy textarea{width:100%;resize:vertical;min-height:76px;border:1px solid #303648;border-radius:9px;padding:10px;background:#0b0e16;color:var(--text);font:inherit;font-size:13px;line-height:1.5}.postcopy textarea:focus{outline:2px solid var(--blue)}.copybuttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.copybuttons button{border:1px solid #343b4e;border-radius:8px;padding:8px 10px;background:#242838;color:var(--text);font:inherit;font-size:12px;cursor:pointer}.copystatus{font-size:12px;color:var(--mint);min-height:20px;margin-top:6px}
+    .notice {display:none;padding:13px 14px;margin-top:14px;border:1px solid #654343;border-radius:11px;background:#251519;color:#ffc5bd;font-size:13px;overflow-wrap:anywhere}.notice.show{display:block}.loadingbar{height:3px;background:#232739;border-radius:5px;overflow:hidden;margin-top:13px;display:none}.loadingbar.show{display:block}.loadingbar i{display:block;width:36%;height:100%;background:linear-gradient(90deg,#8c79ff,#7af0ca);animation:slide 1.2s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(180%)}}
+    footer{margin-top:24px;color:#7d8599;font-size:11px;line-height:1.6;max-width:880px}.hidden{display:none!important}
+    @media(max-width:780px){.wrap{padding:19px 16px 48px}.layout{grid-template-columns:1fr}.hero{padding:40px 0 24px}h1{letter-spacing:-1.5px}.side{grid-template-columns:1fr 1fr;align-items:start}.phone{width:min(100%,170px)}.card{padding:18px}}
+    @media(max-width:510px){header{padding-bottom:17px}.local{font-size:11px;padding:6px 8px}.side{grid-template-columns:1fr}.preview{display:grid;grid-template-columns:1fr 1fr;align-items:center}.previewhead{grid-column:1/-1}.phone{width:min(100%,145px)}.resultlist{grid-template-columns:1fr}.clip video{max-height:500px}.grid2{gap:8px}}
+  </style>
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <div class="app-shell"><aside class="sidebar"><a class="studio-brand" href="#clips"><span class="brand-icon">C<span>✦</span></span>ClipZura<span class="brand-period">.</span></a><span class="sidebar-label">CREATE SOMETHING</span><nav class="side-nav" aria-label="Studio navigation"><button type="button" data-mode="clips" class="selected"><span>✂</span>Clip Studio</button><button type="button" data-mode="shop"><span>✦</span>TikTok Shop</button><button type="button" data-mode="story"><span>▧</span>3D Stories</button></nav><span class="sidebar-label library-label">YOUR WORK</span><nav class="side-nav"><button type="button" data-mode="library"><span>▦</span>Video library</button></nav><div class="sidebar-bottom"><div class="local-dot"></div><strong>Your private studio</strong><p>Made on your computer.<br>Ready for the feed.</p><span>Background AI checks off</span></div></aside><div class="wrap">
+    <header class="studio-header"><div class="breadcrumbs">YOUR WORKSPACE <span>/</span> <strong id="currentModeName">CLIP STUDIO</strong></div><div class="header-actions"><span class="local"><i></i>Local processing</span><button class="quiet-button" type="button" data-mode="library">Your library</button></div></header>
+    <section class="hero"><div class="eyebrow">THE SMALL STUDIO FOR BIG IDEAS</div><h1>Less busywork.<br><span>More good videos.</span></h1><p>Clip a moment. Showcase a product. Build a little world.<br>Your next creation starts here.</p><span class="hero-spark" aria-hidden="true">✦</span></section>
+    <nav class="mode-grid" aria-label="Choose a creative workspace"><button type="button" class="mode-card selected" data-mode="clips"><span class="mode-symbol violet">✂</span><span class="mode-card-text"><strong>Clip Studio</strong><small>Find the moment. Make the cut.</small></span><span class="mode-chip">VIDEO TO CLIPS</span></button><button type="button" class="mode-card" data-mode="shop"><span class="mode-symbol coral">✦</span><span class="mode-card-text"><strong>TikTok Shop</strong><small>Product in. Showcase out.</small></span><span class="mode-chip">PRODUCT VIDEOS</span></button><button type="button" class="mode-card" data-mode="story"><span class="mode-symbol mint">▧</span><span class="mode-card-text"><strong>3D Stories</strong><small>Your town. Your next twist.</small></span><span class="mode-chip">ORIGINAL ANIMATION</span></button></nav>
+    <section id="workspace-clips" class="workspace" aria-label="Clip Studio">
+    <main class="layout">
+      <section class="card" aria-labelledby="make-title">
+        <h2 id="make-title">Make a clip batch</h2><p class="sub">Add a video link or upload a file from your computer.</p>
+        <div class="tabs" role="tablist"><button class="tab active" id="linkTab" type="button" role="tab" aria-selected="true">Paste a link</button><button class="tab" id="uploadTab" type="button" role="tab" aria-selected="false">Upload a video</button></div>
+        <div id="linkPane"><label class="label" for="url">Video link</label><div class="input-wrap"><input id="url" type="url" placeholder="YouTube, Twitch VOD, or public Drive link" autocomplete="url" /></div><div class="tip">Supports YouTube videos, Twitch VODs, and public Google Drive videos.</div></div>
+        <div id="uploadPane" class="hidden"><label for="file" class="drop" id="drop"><span><span class="fileicon">＋</span><strong id="fileName">Choose or drop a video file</strong><small>MP4, MOV, M4V, WebM, or MKV · up to 512 MB</small></span></label><input id="file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v" class="hidden" /></div>
+        <div class="grid2">
+          <div class="field"><label class="label" for="length">Target clip length</label><select id="length" aria-describedby="lengthHelp"><option value="random" selected>Random · 15 seconds–2 minutes each</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1½ minutes</option><option value="120">2 minutes</option></select><div class="tip" id="lengthHelp">Random varies each clip from 15 seconds to 2 minutes, using natural breaks within the cartoon or video.</div></div>
+          <div class="field"><label class="label" for="count">Number of clips</label><select id="count" aria-describedby="countHelp"><option value="random">Random · 1–6 clips</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><div class="tip" id="countHelp">Random picks the batch size. Short videos may produce fewer clips.</div></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label class="label" for="style">Caption style</label><select id="style"><option value="pop">Pop · bold yellow</option><option value="clean" selected>Clean · bold white</option><option value="none">No captions</option></select></div>
+          <div class="field"><label class="label" for="hook">Opening text <span style="font-weight:400;color:#7e879c">· optional</span></label><input id="hook" type="text" maxlength="56" placeholder="e.g. WAIT FOR THE REACTION" /></div>
+        </div>
+        <div class="field"><label class="label" for="framing">Video framing</label><select id="framing"><option value="black" selected>Cartoon Reel · black bars</option><option value="fill">TikTok fill · full screen</option><option value="fit">Fit whole video · blurred background</option></select><div class="tip" id="framingTip">Keeps the whole cartoon centered with solid black space above and below. Captions appear underneath.</div></div>
+        <div class="field"><label class="label"><input id="completeScenes" type="checkbox" checked /> Find natural moments</label><div class="tip">Scan the video and choose short moments between pauses, finished lines and scene breaks. Preview the setup and payoff before posting.</div></div>
+        <div class="field"><label class="label"><input id="useClaude" type="checkbox" /> Let Claude help pick moments</label><div class="tip">Sends short transcript excerpts to Anthropic for one ranking request per batch; uses your Claude account’s allowance. Claude does not watch the video. Requires Find natural moments.</div></div>
+        <div class="field"><label class="label"><input id="useGemini" type="checkbox" disabled /> Review framing and captions with Gemini</label><div class="tip" id="geminiClipTip">Checking Gemini setup…</div></div>
+        <details class="field" id="geminiSetup">
+          <summary>Gemini key setup</summary>
+          <form id="geminiConnectForm">
+            <label class="label" for="geminiConnectKey">Gemini API key</label>
+            <input type="password" id="geminiConnectKey" required maxlength="512" autocomplete="off" spellcheck="false" />
+            <p class="tip">The key stays in ClipZura’s memory until the app restarts.</p>
+            <button type="submit" class="quiet-button">Connect Gemini</button>
+            <p class="tip" id="geminiConnectStatus" role="status"></p>
+          </form>
+        </details>
+        <div class="field" id="wholeOptions"><label class="label"><input id="wholeChapters" type="checkbox" /> Whole chapters · longer videos</label><div class="tip">Optional: keep a full cartoon or chapter instead of short clips. This can produce videos several minutes long.</div></div>
+        <div class="field" id="finishOptions"><label class="label"><input id="finishMoment" type="checkbox" checked /> Finish the moment</label><div class="tip">Continue past the target to a pause or scene change, avoiding cuts during speech. Longer moments may take more time. Review the ending before posting.</div></div>
+        <div class="field"><label class="label"><input id="series" type="checkbox" /> Make a series · Part 1, Part 2, Part 3…</label><div class="tip">Consecutive clips in story order, with numbered downloads and “follow for more” descriptions.</div><div id="seriesOptions" class="grid2 hidden"><div class="field"><label class="label" for="firstPart">Starting part number</label><input id="firstPart" type="number" min="1" max="9999" value="1" /></div><div class="field"><label class="label" for="seriesStart">Start at (seconds)</label><input id="seriesStart" type="number" min="0" value="0" /><div class="tip">With complete scenes, a time inside a segment includes its beginning to preserve the setup.</div></div></div></div>
+        <button id="submit" class="primary" type="button">Create my clips</button><p class="fine">Preview and download here. Use the automatic workflow above for TikTok posting.</p>
+        <div id="notice" class="notice" role="alert"></div><div id="recovery" class="copybuttons hidden"><button type="button" id="retry">Try again</button><button type="button" id="useUpload">Upload a video instead</button></div><div id="loading" class="loadingbar" aria-label="Processing"><i></i></div>
+      </section>
+      <aside class="side">
+        <section class="preview"><div class="previewhead"><strong>Built for the vertical feed</strong><span class="badge">9:16 format</span></div><div class="phone fit-preview black-preview"><div class="gameframe"><img src="/studio-assets/clip-poster.jpg" alt="A previous classic cartoon clip"></div><div class="capdemo">FIND THE <b>MOMENT</b></div><div class="watermark">clipzure</div></div></section>
+        <section class="process"><strong>What ClipZura does</strong><ul class="steps" id="steps"><li><span class="num">1</span> Finds segment boundaries</li><li><span class="num">2</span> Transcribes the speech locally</li><li><span class="num">3</span> Burns in captions and exports MP4s</li></ul></section>
+      </aside>
+    </main>
+    <section id="results" class="results" aria-live="polite"><h2>Your clips are ready</h2><p class="sub" id="resultSub"></p><div id="resultList" class="resultlist"></div></section>
+    <details class="automation-details"><summary>Find a video and prepare a TikTok batch with Codex</summary>
+    <section class="card autocard" aria-labelledby="auto-title">
+      <div class="eyebrow">Let Codex handle the workflow</div>
+      <h2 id="auto-title">Automatic clips → TikTok</h2>
+      <p class="sub">Click Start once. Codex finds a long video, ClipZura makes captioned clips of random lengths from 15 seconds to 2 minutes, and Codex checks the descriptions and hashtags in TikTok before posting.</p>
+      <div class="grid2">
+        <div><label class="label" for="autoCategory">What to clip</label><select id="autoCategory"><option value="cartoons">Classic cartoons · Bugs, Daffy, Porky</option><option value="gaming">Gaming · Jynxzi, Lacy, Ronaldo, Typical Gamer</option></select></div>
+        <div><label class="label" for="autoCount">Clips per run</label><select id="autoCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <div class="field"><label class="label" for="autoMode">When clips are ready</label><select id="autoMode"><option value="publish">Post publicly to TikTok</option><option value="drafts">Save TikTok drafts</option><option value="test">Test clipping only · no uploads</option></select></div>
+      <div class="field"><label class="label"><input type="checkbox" id="autoUseClaude" checked> Let Claude help pick moments</label><p class="tip">One request per batch sends short transcript excerpts to Anthropic and uses your Claude allowance. Claude does not watch the video.</p></div>
+      <div class="field"><label class="label"><input type="checkbox" id="autoUseGemini" disabled> Review framing and captions with Gemini</label><p class="tip" id="autoGeminiTip">Checking Gemini setup…</p></div>
+      <button type="button" class="primary" id="autoStart">Start &amp; post to TikTok</button>
+      <p class="fine">Click Start to queue a batch, then tell Codex: “Run my ClipZura batch.” Keep TikTok signed in. Background AI checks are off.</p>
+      <p class="tip">Only relevant hashtags recognized by TikTok are used for posting. Hashtags do not guarantee views. If login, clip quality, or posting needs attention, the run stops visibly.</p>
+      <div id="autoMessage" role="status" class="tip">Loading the batch queue…</div>
+      <div id="autoRuns" aria-live="polite"></div>
+    </section>
+    </details>
+    </section>
+    <section id="workspace-shop" class="workspace hidden" aria-labelledby="shop-heading">
+      <div class="workspace-top"><div><div class="eyebrow">PRODUCT TO POST</div><h2 id="shop-heading">Give your product its moment.</h2><p>Turn a product photo or demo into a narrated vertical video.</p></div><span class="engine-pill">Local edit · no AI credits</span></div>
+      <div class="creation-grid">
+        <form id="shopForm" class="card studio-form">
+          <div class="form-head"><span class="mode-symbol coral">✦</span><div><h3>Product details</h3><p>Use real footage and accurate product details.</p></div></div>
+          <label class="label" for="shopProduct">Product name</label><input id="shopProduct" name="product" type="text" maxlength="90" placeholder="e.g. Everyday canvas tote" required>
+          <div class="field"><label class="label" for="shopAsset">Product photo or demo</label><label class="asset-drop" for="shopAsset"><span class="upload-mark">＋</span><strong id="shopFilename">Choose a photo or video</strong><small>PNG, JPG, WebP, MP4, MOV or WebM · under 128 MB</small></label><input id="shopAsset" name="asset" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm,.m4v" class="visually-hidden" required></div>
+          <div class="field"><label class="label" for="shopFeatures">Product details · one per line</label><textarea id="shopFeatures" name="features" rows="3" maxlength="650" placeholder="A roomy main compartment&#10;Two comfortable shoulder straps&#10;Available in three colors" required></textarea></div>
+          <div class="grid2"><div class="field"><label class="label" for="shopUrl">Product link · optional</label><input id="shopUrl" name="product_url" type="url" placeholder="https://…"><p class="tip">Saved with your posting text.</p></div><div class="field"><label class="label" for="shopVoice">Narrator</label><select id="shopVoice" name="voice"><option>Samantha</option><option>Daniel</option><option>Karen</option></select></div></div>
+          <div class="field"><label class="label" for="shopCta">Closing line</label><input id="shopCta" name="cta" type="text" maxlength="130" value="See the product details to find out more."></div>
+          <details class="advanced"><summary>Write your own narration</summary><textarea name="script" rows="4" maxlength="2200" placeholder="Optional. Leave empty to narrate the product details above."></textarea></details>
+          <label class="check-row"><input name="affiliate" type="checkbox" checked> Include affiliate disclosure: I may earn a commission.</label>
+          <button class="primary" type="submit">Create product video</button><p class="fine">MP4, captions and posting text. Review before publishing.</p><div id="shopStatus" class="studio-status" role="status"></div>
+        </form>
+        <aside class="studio-aside"><div class="preview-title"><span>YOUR PRODUCT, CENTER STAGE</span><span>9:16</span></div><div class="product-phone"><div class="preview-ad">AD</div><h3 id="productPreviewTitle">Your next<br>everyday favorite.</h3><div class="product-art" id="productPreviewAsset"><svg viewBox="0 0 220 245" aria-label="Example product layout"><defs><linearGradient id="tote" x2="1" y2="1"><stop stop-color="#d5bce9"/><stop offset="1" stop-color="#a78ac1"/></linearGradient></defs><ellipse cx="110" cy="221" rx="69" ry="10" fill="#281b4514"/><path d="M76 83V52c0-46 68-46 68 0v31" fill="none" stroke="#aa8dc2" stroke-width="12"/><path d="M48 69h124l15 145H33z" fill="url(#tote)"/><path d="M58 78l-9 123M160 78l11 123" stroke="#ffffff35" stroke-width="3"/><rect x="88" y="120" width="44" height="35" rx="4" fill="#e8d9ed"/><text x="110" y="143" text-anchor="middle" fill="#816395" font-size="15" font-family="sans-serif">CZ</text></svg></div><div class="product-preview-caption">ONE PRODUCT.<br>YOUR OWN STORY.</div><span class="preview-foot">Example layout · add your product</span></div><div class="aside-note"><strong>Ready for your Shop workflow</strong><p>Your export includes #ad and disclosure text. Attach the correct product and enable TikTok’s content disclosure when posting.</p></div></aside>
+      </div><div id="shopOutput" class="studio-output"></div>
+    </section>
+    <section id="workspace-story" class="workspace hidden" aria-labelledby="story-heading">
+      <div class="workspace-top"><div><div class="eyebrow">A LITTLE TOWN. A BIG TWIST.</div><h2 id="story-heading">Build a world worth watching.</h2><p>Original blocky 3D town stories, with a narrator and captions.</p></div><span class="engine-pill">Free local AI · ComfyUI + Kokoro</span></div>
+      <div class="creation-grid">
+        <form id="storyForm" class="card studio-form">
+          <div class="form-head"><span class="mode-symbol mint">▧</span><div><h3>Your next town story</h3><p>A town rule, a reaction and a twist.</p></div></div>
+          <div class="field"><label class="label" for="geminiIdea">Make a story with Gemini</label><input id="geminiIdea" type="text" maxlength="500" placeholder="A town where every lie changes your voice"><label class="label" for="geminiKey">Gemini API key</label><input id="geminiKey" type="password" autocomplete="off" placeholder="Enter your key for this session"><p class="tip">Your idea is sent to Google when you click Generate. Your key stays in this browser session and is not saved by ClipZura. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a></p><button id="geminiGenerate" type="button" class="quiet-button" disabled>Generate story with Gemini</button><p id="geminiStatus" class="tip" role="status">Checking Gemini setup…</p></div>
+          <div class="field first-field"><label class="label" for="storyTemplate">Story starter</label><select name="template" id="storyTemplate"><option value="truth_hair">Every lie changes your hair color</option><option value="name_coins">I changed my name to Free Pizza</option><option value="promise_shadow">The promise that stole my shadow</option></select></div>
+          <div class="field"><label class="label" for="storyTitle">Video title</label><input type="text" id="storyTitle" name="title" maxlength="90" value="Every lie changes your hair color"></div>
+          <div class="field"><div class="script-label"><label class="label" for="storyScript">Narration · edit your story</label><span id="storyWordCount">0 words</span></div><textarea name="script" id="storyScript" rows="10" maxlength="2200" placeholder="Loading story starter…"></textarea><p class="tip">The reference story has four matching shots. Keep four narration paragraphs; editing words does not redesign the scenes.</p></div>
+          <div class="field"><label class="label" for="avatarStyle">Avatar look</label><select id="avatarStyle" name="avatar_style"><option value="classic">Classic town · sporty avatar</option><option value="streetwear">Streetwear · detailed hair and hoodie</option></select><p class="tip">Reference AI uses the blue-hoodie character shown here. This selector applies to the legacy engines.</p></div><div class="field"><label class="label" for="storyEngine">Visual engine</label><select id="storyEngine" name="story_engine"><option value="reference">Reference AI · new character · motion test in progress</option><option value="basic">Legacy game-avatar preview</option><option value="comfy">Experimental text-to-video</option></select><p class="tip">Free local rendering. The new reference engine is being tested; it is slow on this Mac. This image is the character design, not a finished video.</p></div><div class="grid2"><div class="field"><label class="label" for="storyTheme">Town lighting</label><select id="storyTheme" name="theme"><option value="day">Golden afternoon</option><option value="dusk">Soft evening</option></select></div><div class="field"><label class="label" for="storyVoice">Narrator</label><select id="storyVoice" name="voice"><option value="Kokoro Michael">Michael · free AI narrator</option><option value="Kokoro Fenrir">Fenrir · free AI narrator</option><option value="Kokoro George">George · free AI narrator</option><option>Samantha</option></select></div></div>
+          <button class="primary" type="submit">Create 3D story</button><p class="fine">Original characters and scenery · 1080 × 1920 MP4</p><div id="storyStatus" class="studio-status" role="status"></div>
+        </form>
+        <aside class="studio-aside"><div class="preview-title"><span>WELCOME TO YOUR LITTLE WORLD</span><span>9:16</span></div><div class="town-phone"><img id="avatarPreview" src="/studio-assets/reference-avatar.png" alt="Reference character design"><div class="town-preview-title"><small>ORIGINAL TOWN STORIES</small><strong>In this town,<br>every lie shows.</strong></div><div class="town-caption">EVERY LIE CHANGES<br>YOUR HAIR COLOR.</div></div><div class="aside-note"><strong>Free AI. Made here.</strong><p>The reference engine animates matching character frames. Kokoro provides the free narrator, with short bold captions. The first motion test is still rendering.</p></div></aside>
+      </div><div id="storyOutput" class="studio-output"></div>
+    </section>
+    <section id="workspace-library" class="workspace hidden" aria-labelledby="library-heading"><div class="workspace-top"><div><div class="eyebrow">YOUR CREATIVE SHELF</div><h2 id="library-heading">Keep the good ones.</h2><p>Your saved product videos and 3D stories. Clip batches stay in Clip Studio.</p></div><button id="refreshLibrary" class="quiet-button" type="button">Refresh library</button></div><div id="studioLibrary" class="library-grid"></div></section>
+    <footer>ClipZura runs on this computer and uses a local speech recognition model. You must have permission to download and edit the source video. Link support depends on the platform allowing access; private, age-restricted, or login-required videos may not work. For a public Google Drive link, set sharing to “Anyone with the link.” Always review captions and clip context before posting.</footer>
+  </div></div>
+<script>
+  const $ = id => document.getElementById(id);
+  let mode = 'link', jobId = null, poller = null;
+  const setMode = next => { mode=next; $('linkTab').classList.toggle('active',next==='link');$('uploadTab').classList.toggle('active',next==='upload');$('linkTab').setAttribute('aria-selected',next==='link');$('uploadTab').setAttribute('aria-selected',next==='upload');$('linkPane').classList.toggle('hidden',next!=='link');$('uploadPane').classList.toggle('hidden',next!=='upload'); };
+  $('linkTab').onclick=()=>setMode('link');$('uploadTab').onclick=()=>setMode('upload');
+  $('drop').onclick=()=> $('file').click();
+  $('file').onchange=()=>{const f=$('file').files[0];if(f)$('fileName').textContent=f.name;};
+  $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};$('drop').ondragleave=()=> $('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');if(e.dataTransfer.files[0]){$('file').files=e.dataTransfer.files;$('file').dispatchEvent(new Event('change'));}};
+  function alertMsg(text,recover=false){$('notice').textContent=text;$('notice').classList.add('show');$('recovery').classList.toggle('hidden',!recover);}
+  $('retry').onclick=()=>{$('submit').click();};
+  $('useUpload').onclick=()=>{setMode('upload');$('file').click();};
+  function busy(on){$('submit').disabled=on;$('submit').textContent=on?'Making your clips…':'Create my clips';$('loading').classList.toggle('show',on);$('results').classList.remove('show')}
+  $('series').onchange=()=>{$('seriesOptions').classList.toggle('hidden',!$('series').checked);};
+  function updateSelection(){$('finishOptions').classList.toggle('hidden',$('completeScenes').checked);$('wholeOptions').classList.toggle('hidden',!$('completeScenes').checked);}
+  $('completeScenes').onchange=updateSelection;
+  updateSelection();
+  function updateFraming(){
+    const value=$('framing').value, black=value==='black';
+    $('framingTip').textContent=black?'Keeps the whole cartoon centered with solid black space above and below. Captions appear underneath.':value==='fill'?'Fills the 9:16 screen without stretching. The sides are cropped; review that the action stays visible.':'Keeps the full picture visible over a blurred background.';
+    const phone=document.querySelector('.phone');phone.classList.toggle('fit-preview',value!=='fill');phone.classList.toggle('black-preview',black);
+  }
+  $('framing').onchange=()=>{if($('framing').value==='black'){$('style').value='clean';$('style').onchange();}updateFraming();};
+  $('style').onchange=()=>{const off=$('style').value==='none';$('hook').disabled=off;document.querySelector('.capdemo').hidden=off;};
+  $('submit').onclick=async()=>{
+    $('notice').classList.remove('show');$('recovery').classList.add('hidden'); let body;
+    if(mode==='link'){
+      const url=$('url').value.trim(); if(!url){alertMsg('Paste a video link first.');return;}
+      body=new FormData();body.append('url',url);
+    } else {
+      const file=$('file').files[0];if(!file){alertMsg('Choose a video file first.');return;}
+      if(file.size>512*1024*1024){alertMsg('That file is over the 512 MB limit.');return;}
+      body=new FormData();body.append('file',file);
+    }
+    body.append('complete_scenes',String($('completeScenes').checked));body.append('use_claude',String($('useClaude').checked));body.append('whole_chapters',String($('wholeChapters').checked));body.append('finish_moment',String($('finishMoment').checked));body.append('series',String($('series').checked));body.append('first_part',$('firstPart').value||'1');body.append('series_start',$('seriesStart').value||'0');body.append('framing',$('framing').value);body.append('length',$('length').value);body.append('count',$('count').value);body.append('style',$('style').value);body.append('hook',$('style').value==='none'?'':$('hook').value.trim());busy(true);
+    body.append('use_gemini',String($('useGemini').checked));
+    try{const res=await fetch('/api/jobs',{method:'POST',headers:{'X-ClipZura-Nonce':autoNonce},body});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not start this clip batch.');jobId=data.id;history.replaceState(null,'','?job='+jobId);poller=setInterval(checkJob,1400);checkJob();}
+    catch(e){busy(false);alertMsg(e.message||'Could not reach the local ClipZura app. Close and reopen it, then try again.');}
+  };
+  async function checkJob(){if(!jobId)return;try{const r=await fetch('/api/'+jobId);const d=await r.json();if(d.status==='error'){clearInterval(poller);busy(false);alertMsg(d.message||'This video could not be processed.',true);return;}$('submit').textContent=d.message||'Making your clips…';if(d.status==='done'){clearInterval(poller);busy(false);render(d);}}catch(e){clearInterval(poller);busy(false);alertMsg('Lost connection to the local clip job. Refresh the page and try again.');}}
+  function addPostCopy(card,c,i){
+    const box=document.createElement('section');box.className='postcopy';
+    const hint=document.createElement('p');hint.className='sub';hint.textContent='Posting draft · based on this clip. Edit before posting; add any required sponsor tags and disclosure.';
+    box.append(hint);
+    function field(label,value,suffix){
+      const id=`post-${i}-${suffix}`, l=document.createElement('label'), t=document.createElement('textarea');
+      l.className='label';l.htmlFor=id;l.textContent=label;t.id=id;t.value=value;t.rows=suffix==='tags'?2:3;
+      box.append(l,t);return t;
+    }
+    const description=field('Suggested description',c.description||'A moment from your video.','description');
+    const tags=field('Suggested hashtags',Array.isArray(c.hashtags)?c.hashtags.join(' '):'','tags');
+    const buttons=document.createElement('div');buttons.className='copybuttons';
+    const status=document.createElement('div');status.className='copystatus';status.setAttribute('role','status');
+    for(const [label,value] of [['Copy description',()=>description.value],['Copy hashtags',()=>tags.value],['Copy full caption',()=>[description.value,tags.value].filter(Boolean).join('\n\n')]]){
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.onclick=async()=>{try{await navigator.clipboard.writeText(value());status.textContent='Copied!';}catch(e){status.textContent='Copy unavailable. Select the text above and copy it manually.';}};buttons.append(b);
+    }
+    box.append(buttons,status);card.append(box);
+  }
+  function addVisualReview(card, review) {
+    const details = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = 'Gemini frame review';
+    details.append(heading);
+    for (const text of [review.crop, review.caption_readability, review.notes, review.limitations]) {
+      const note = document.createElement('p');
+      note.className = 'sub';
+      note.textContent = text;
+      details.append(note);
+    }
+    card.append(details);
+  }
+  function render(d){$('results').classList.add('show');$('resultSub').textContent=`${d.clips.length} ${d.clips.length===1?'clip':'clips'} from ${d.title||'your video'} · review your clips before posting.`;if(d.selector_note)$('resultSub').textContent+=' '+d.selector_note;else if(d.selector)$('resultSub').textContent+=' Selected by '+d.selector+'.';if(d.review_note)$('resultSub').textContent+=' '+d.review_note;$('resultList').replaceChildren();d.clips.forEach((c,i)=>{const card=document.createElement('article');card.className='clip';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=`/media/${jobId}/${encodeURIComponent(c.name)}`;const title=document.createElement('div');title.className='cliptitle';title.textContent=c.part?`Part ${c.part}`:`Clip ${i+1}`;const meta=document.createElement('div');meta.className='meta';meta.textContent=`${c.seconds}s · ${c.framing==='black'?'Black bars · ':c.framing==='fill'?'TikTok fill · ':''}${c.captions===false?'No captions':c.words+' caption words'}`;const actions=document.createElement('div');actions.className='actions';const mp4=document.createElement('a');mp4.href=v.src;mp4.download=c.name;mp4.textContent='Download MP4';const srt=document.createElement('a');srt.href=`/media/${jobId}/${encodeURIComponent(c.srt)}`;srt.download=c.srt;srt.className='secondary';srt.textContent=c.captions===false?'Download transcript':'Download captions';actions.append(mp4,srt);card.append(v,title,meta);if(c.boundary){const detail=document.createElement('p');detail.className='sub';const stamp=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;detail.textContent=`${c.segment_title?c.segment_title+' · ':''}${c.boundary} · Source ${stamp(c.source_start)}–${stamp(c.source_end)}`;card.append(detail);}card.append(actions);if(c.visual_review)addVisualReview(card,c.visual_review);addPostCopy(card,c,i);$('resultList').append(card);});$('results').scrollIntoView({behavior:'smooth',block:'start'});}
+
+  const autoNonce='__AUTOMATION_NONCE__';
+  let autoActive=false;
+  function autoButton(){const mode=$('autoMode').value;$('autoStart').textContent=mode==='publish'?'Start & post to TikTok':mode==='drafts'?'Start & save TikTok drafts':'Start test · no uploads';}
+  $('autoMode').onchange=autoButton;
+  async function autoRequest(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-ClipZura-Nonce':autoNonce},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not queue the run.');return d;}
+  const connectForm=$('geminiConnectForm');
+  const connectKey=$('geminiConnectKey');
+  connectForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button=connectForm.querySelector('button');
+    const status=$('geminiConnectStatus');
+    button.disabled=true;
+    status.textContent='Verifying your key with Google…';
+    try {
+      await autoRequest('/api/gemini/connect',{api_key:connectKey.value.trim()});
+      connectKey.value='';
+      status.textContent='Gemini connected. You can now turn on frame review.';
+      await refreshAuto();
+    } catch(error) {
+      status.textContent=error.message;
+    } finally {
+      button.disabled=false;
+    }
+  });
+  if(new URLSearchParams(location.search).get('setup')==='gemini'){
+    $('geminiSetup').open=true;
+    connectKey.focus();
+  }
+  $('autoStart').onclick=async()=>{try{$('autoStart').disabled=true;await autoRequest('/api/automation/start',{category:$('autoCategory').value,count:Number($('autoCount').value),mode:$('autoMode').value,use_claude:$('autoUseClaude').checked,use_gemini:$('autoUseGemini').checked});await refreshAuto();}catch(e){$('autoMessage').textContent=e.message;$('autoStart').disabled=autoActive;}};
+  async function refreshAuto(){try{
+    const r=await fetch('/api/automation');if(!r.ok)throw new Error('Could not reach the automatic queue.');const d=await r.json();
+    for(const [option, tip] of [['useGemini','geminiClipTip'],['autoUseGemini','autoGeminiTip']]){
+      $(option).disabled=!d.gemini_review_ready;
+      $(tip).textContent=d.gemini_review_ready
+        ? 'Sends up to three sample frames per clip to Google in one request and uses your Gemini quota.'
+        : 'Open Gemini key setup in Clip Studio to enable frame review.';
+    }
+    $('autoMode').options[0].textContent='Post publicly to @'+d.account;
+    const manual=d.worker.mode==='manual';
+    autoActive=d.runs.some(x=>['queued','working'].includes(x.status));$('autoStart').disabled=autoActive||(!manual&&!d.worker.connected);
+    $('autoMessage').textContent=manual?'Manual start · background AI checks are off. After clicking Start, tell Codex: “Run my ClipZura batch.”':d.worker.connected?`Codex worker connected · checks Start requests every ${d.pickup_minutes} minutes${d.worker.last_checked_at?' · last check '+new Date(d.worker.last_checked_at).toLocaleTimeString():''}.`:'The Codex queue worker is not connected yet. Manual clipping below is available.';
+    $('autoRuns').replaceChildren();
+    for(const run of d.runs.slice(0,5)){
+      const box=document.createElement('article');box.className='autorun';
+      const title=document.createElement('p');title.className='autostatus';title.textContent=`${run.status.replaceAll('_',' ')} · ${run.settings.count} ${run.settings.category==='cartoons'?'cartoon':'gaming'} clips · ${run.settings.mode}`;
+      const message=document.createElement('p');message.textContent=run.message;box.append(title,message);
+      if(run.source){const s=document.createElement('p');s.textContent=run.source.title;box.append(s);}
+      const links=document.createElement('div');links.className='autolinks';
+      if(run.job_id){const a=document.createElement('a');a.href='/?job='+run.job_id;a.textContent='Preview clips';links.append(a);}
+      for(const [i,receipt] of run.receipts.entries()){if(receipt.url){const a=document.createElement('a');a.href=receipt.url;a.target='_blank';a.rel='noopener';a.textContent='View post '+(i+1);links.append(a);}}
+      box.append(links);
+      if(['queued','working'].includes(run.status)){const b=document.createElement('button');b.className='autostop';b.textContent='Stop this run';b.onclick=async()=>{try{await autoRequest('/api/automation/stop',{id:run.id});await refreshAuto();}catch(e){$('autoMessage').textContent=e.message;}};box.append(b);}
+      if(run.plan.length){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Descriptions and hashtags';details.append(summary);for(const item of run.plan){const p=document.createElement('p');p.textContent=item.file+' · '+item.caption;details.append(p);}box.append(details);}
+      $('autoRuns').append(box);
+    }
+  }catch(e){$('autoMessage').textContent=e.message;}}
+  autoButton();refreshAuto();setInterval(refreshAuto,5000);
+
+  updateFraming();
+  const savedJob=new URLSearchParams(location.search).get('job');
+  if(savedJob && /^[a-f0-9]{24}$/.test(savedJob)){jobId=savedJob;busy(true);poller=setInterval(checkJob,1400);checkJob();}
+</script>
+<script src="/studio.js"></script>
+</body>
+</html>

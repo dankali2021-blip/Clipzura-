@@ -1,0 +1,20 @@
+# Local accounts, credentials, requests, and generated media stay on this Mac.
+.DS_Store
+__pycache__/
+*.py[cod]
+*.env
+.env*
+automation-config.json
+auto-runs/
+analysis-cache/
+jobs/
+production/
+studio-jobs/
+studio-assets/
+local-ai/
+.swift-cache/
+
+# Downloaded tools and compiled binary; install or rebuild locally.
+deno
+yt-dlp_macos
+town-renderer
