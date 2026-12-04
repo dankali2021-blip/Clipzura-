@@ -94,8 +94,12 @@ def run_local(state, url):
     if info.get('availability') not in (None, 'public') or info.get('is_live') or (info.get('duration') or 0) < 600:
         raise ValueError('Use a public, finished video of at least ten minutes.')
     creator = (info.get('uploader') or '').lower().replace(' ', '')
-    allowed = ('jynxzi', 'lacy', 'stableronaldo', 'typicalgamer') if state['settings']['category'] == 'gaming' else ('warnerclassics', 'looneytunes')
-    if not any(name in creator for name in allowed):
+    if state['settings']['category'] == 'gaming':
+        known_channels = {'jynxzi', 'lacy', 'stableronaldo', 'typicalgamer', 'tgplays'}
+        categories = {name.casefold() for name in info.get('categories') or []}
+        if creator not in known_channels and 'gaming' not in categories:
+            raise ValueError('Choose a gameplay video listed under Gaming on YouTube.')
+    elif not any(name in creator for name in ('warnerclassics', 'looneytunes')):
         raise ValueError('Source channel does not match this batch category.')
     state = automation.record_source(state['id'], url, info.get('title') or '')
     form = dict(url=state['source']['url'], count=state['settings']['count'],

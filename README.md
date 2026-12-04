@@ -90,3 +90,7 @@ The new Reference AI engine uses four matching, unbranded character frames in `p
 The first motion test is still under review. New Reference AI renders stay disabled until `production/motion-revision/reference-review.json` records an approved result. Local rendering is slow on this 16 GB M4; a four-step setting does not mean a quick export. Native video is 384×672 at 16 fps, then reframed to the 1080×1920 export. The app discloses native resolution.
 
 The preset has four authored visual shots. Keep one narration paragraph per shot; custom narration does not create new keyframes. Story captions use short, bold one- or two-word groups. The Mac voices and existing clipping and product-video workflows remain available.
+
+
+## Multimodal AI evaluation
+Enable **AI score video, audio and context with Gemini** after connecting Gemini. New batches send each complete rendered clip (2 fps, 540px proxy with AAC audio) and its transcript to Gemini 2.5 Flash. This uses Google quota, once per clip. Six validated rubric components total 100 points; the backend calculates the total. Results include evidence, improvements, clip-relative trim timestamps, platform recommendation and model identity. Successful AI evaluations rank first by score; failed/unrequested evaluations remain explicitly labeled local estimates. Existing clips are never relabeled as AI-reviewed. Compressed review media limits fine-detail quality judgement; context outside the selected clip is unavailable. No model can promise virality.

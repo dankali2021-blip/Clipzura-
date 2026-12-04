@@ -154,3 +154,23 @@ def choose_segments(candidates, count, targets, *, series=False, series_start=0,
         selected.append(best)
         pool = [c for c in pool if min(c['end'], best['end']) - max(c['start'], best['start']) <= 0]
     return selected
+
+
+def preserve_payoff_tail(selected, candidates, words, total, extra=12):
+    """Prefer a later safe ending, leaving room for action after the setup.
+
+    This protects context; it cannot identify a visual payoff by itself.
+    Do not consume another selected clip or exceed the source boundary.
+    """
+    result=[]
+    for clip in selected:
+        item=dict(clip)
+        limit=min(total, clip['start']+120,
+                  min((c['start'] for c in selected if c['start']>=clip['end']), default=total))
+        endings=sorted({c['end'] for c in candidates if c['start']==clip['start']
+                        and clip['end']+extra<=c['end']<=limit and _safe(c['end'],words)})
+        if endings:
+            item['end']=endings[0]
+            item['boundary']+=' · extended for ending context'
+        result.append(item)
+    return result

@@ -22,7 +22,7 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from selection import chapter_segments, scene_segments, moment_segments, rank_segments, choose_segments
+from selection import chapter_segments, scene_segments, moment_segments, rank_segments, choose_segments, preserve_payoff_tail
 import automation
 import studio_jobs
 import local_ai
@@ -116,7 +116,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         font_size = min(112, max(64, int(900 / max(1, len(line) * .68))))
         placement = rf'\an5\pos(540,1260)\fs{font_size}\bord8\shad3' if story_words else r'\an2\pos(540,1530)'
         ink = emphasis.get(re.sub(r'[^a-z]', '', line.lower()), accent) if story_words else accent
-        rows.append(f"Dialogue: 1,{ass_stamp(start)},{ass_stamp(end)},Caption,,0,0,0,,{{{placement}\\1c{ink}}}{line}")
+        if style == 'karaoke':
+            for active, word in enumerate(g):
+                stop = g[active+1]['start'] if active+1 < len(g) else end
+                if stop <= word['start']: continue
+                highlighted = ' '.join((r'{\1c&H0000E7FF&\fscx110\fscy110}' if j == active else r'{\1c&H00FFFFFF&\fscx100\fscy100}') + escape_ass(w['text']).upper() for j,w in enumerate(g))
+                rows.append(f"Dialogue: 1,{ass_stamp(word['start'])},{ass_stamp(stop)},Caption,,0,0,0,,{{{placement}}}{highlighted}")
+        if style != 'karaoke':
+            rows.append(f"Dialogue: 1,{ass_stamp(start)},{ass_stamp(end)},Caption,,0,0,0,,{{{placement}\\1c{ink}}}{line}")
         srt.append(f"{len(srt)+1}\n{stamp(start)} --> {stamp(end)}\n" + " ".join(w["text"] for w in g) + "\n")
     assfile = out.with_suffix(".ass")
     assfile.write_text(header + "\n".join(rows), encoding="utf-8")
@@ -223,6 +230,8 @@ def yt_dlp_command(link: str, *args: str) -> list[str]:
 def processing_error(error: Exception) -> str:
     if isinstance(error, OSError) and error.errno == errno.ENOSPC:
         return "Your Mac is out of storage. Free some space, then try again."
+    if isinstance(error, subprocess.CalledProcessError) and shutil.disk_usage(ROOT).free < 1024**3:
+        return "Your Mac has less than 1 GB free, so video conversion may have failed from low storage. Free at least 5 GB, then retry."
     if isinstance(error, subprocess.TimeoutExpired):
         return "Processing took too long. Try again, or upload the video file from your computer."
     if isinstance(error, subprocess.CalledProcessError):
@@ -271,7 +280,20 @@ def ffmpeg_duration(path: Path) -> float:
 
 def setstate(job_id, **updates):
     with LOCK:
-        STATES.setdefault(job_id, {}).update(updates)
+        current = STATES.setdefault(job_id, {})
+        message = updates.get('message', '').lower()
+        progress = updates.get('progress')
+        if updates.get('status') == 'done': progress = 100
+        elif 'checking the video' in message: progress = 3
+        elif 'downloading a small' in message: progress = 8
+        elif 'reading the full dialogue' in message: progress = 15
+        elif 'scene transitions' in message: progress = 45
+        elif 'saved full-video' in message: progress = 50
+        elif 'claude is reviewing' in message: progress = 53
+        elif 'preparing complete' in message: progress = 58
+        elif 'gemini is checking' in message: progress = 96
+        if progress is not None: updates['progress'] = max(current.get('progress', 0), progress)
+        current.update(updates)
         (JOBS / job_id / "state.json").write_text(json.dumps(STATES[job_id], indent=2))
 
 
@@ -409,6 +431,12 @@ def moment_breaks(media: Path):
             pauses.append((start, float(value))); start = None
     if start is not None: pauses.append((start, ffmpeg_duration(media)))
     scenes = [float(t) for t in re.findall(r"pts_time:([0-9.]+)", log)]
+    try:
+        from scene_tools import adaptive_scene_times
+        detected = adaptive_scene_times(media)
+        if detected: scenes = detected
+    except (ImportError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        pass  # Keep FFmpeg scene detection when the optional tool is unavailable.
     return pauses, scenes
 
 
@@ -516,6 +544,8 @@ def prepare_complete_clips(job_id, job, uploaded, link, info, title, count, clip
     selected = choose_segments(ranked, count, targets, series=series, series_start=series_start,
                                prefer_length=not whole_chapters)
     if not selected: raise ValueError('The series start is past the end of this video.')
+    if not series and not whole_chapters:
+        selected = preserve_payoff_tail(selected, ranked, words, total)
     (job / 'selection.json').write_text(json.dumps(dict(source_id=identity, selector=selector, selector_note=selector_note, candidates=ranked, selected=selected), indent=2))
     clips, sources = [], []
     for i, chosen in enumerate(selected, 1):
@@ -540,6 +570,45 @@ def prepare_complete_clips(job_id, job, uploaded, link, info, title, count, clip
     return clips, sources
 
 
+def tighten_clip(clip, directory):
+    """Remove only long transcript gaps, keeping padding around speech."""
+    words = clip['words']
+    if not words:
+        return clip
+    duration = clip['duration']
+    cuts = []
+    previous = 0.0
+    for word in words:
+        if word['start'] - previous > 1.2:
+            cuts.append((previous + .25, word['start'] - .25))
+        previous = max(previous, word['end'])
+    if duration - previous > 1.2:
+        cuts.append((previous + .25, duration))
+    if not cuts:
+        return clip
+    spans, cursor = [], 0.0
+    for start, end in cuts:
+        if start > cursor: spans.append((cursor, start))
+        cursor = end
+    if cursor < duration: spans.append((cursor, duration))
+    offset = clip.get('trim_start', 0)
+    filters = []
+    for i, (start, end) in enumerate(spans):
+        filters.append(f'[0:v]trim=start={offset+start}:end={offset+end},setpts=PTS-STARTPTS[v{i}]')
+        filters.append(f'[0:a]atrim=start={offset+start}:end={offset+end},asetpts=PTS-STARTPTS[a{i}]')
+    filters.append(''.join(f'[v{i}][a{i}]' for i in range(len(spans))) + f'concat=n={len(spans)}:v=1:a=1[v][a]')
+    target = directory / ('tight-' + uuid.uuid4().hex[:8] + '.mp4')
+    run([str(FFMPEG), '-y', '-hide_banner', '-loglevel', 'error', '-i', str(clip['src']),
+         '-filter_complex', ';'.join(filters), '-map', '[v]', '-map', '[a]',
+         '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-c:a', 'aac', str(target)], timeout=600)
+    def mapped(t):
+        return t - sum(max(0, min(t, end)-start) for start, end in cuts if t > start)
+    return dict(clip, src=target, trim_start=0,
+                duration=sum(b-a for a,b in spans),
+                words=[dict(w, start=mapped(w['start']), end=mapped(w['end'])) for w in words],
+                removed_silence=round(sum(b-a for a,b in cuts), 2))
+
+
 def render_clip(clip, out: Path, style="clean", hook="", framing="black"):
     ass = make_captions(clip["words"], out, style, hook, clip["duration"])
     vf = video_filter(ass if style != "none" else None, framing,
@@ -548,6 +617,31 @@ def render_clip(clip, out: Path, style="clean", hook="", framing="black"):
          "-filter_complex", vf, "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], timeout=max(600, int(clip["duration"] * 12)))
     ass.unlink(missing_ok=True)
+
+
+def evaluate_exported_clips(job_id, job, clips, enabled, title):
+    import ai_evaluation
+    for index, clip in enumerate(clips):
+        clip['evaluation'] = dict(kind='local', score=clip.get('moment_score'),
+                                  reason='Local selection estimate. AI evaluation was not enabled.')
+        if not enabled: continue
+        proxy = job / ('review-' + uuid.uuid4().hex[:8] + '.mp4')
+        try:
+            if not gemini_api_key(): raise ValueError('Gemini is not connected.')
+            setstate(job_id, message=f'AI evaluating video and audio · {index+1} of {len(clips)}…', progress=95)
+            duration=ffmpeg_duration(job / clip['name'])
+            run([str(FFMPEG), '-y', '-hide_banner', '-loglevel', 'error', '-i', str(job / clip['name']),
+                 '-vf', 'scale=540:-2,fps=2', '-c:v', 'libx264', '-preset', 'fast', '-crf', '25',
+                 '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(proxy)], timeout=180)
+            transcript=(job / clip['srt']).read_text() if clip.get('srt') else ''
+            clip['evaluation']=ai_evaluation.evaluate(proxy, transcript, duration, gemini_api_key(), title)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            clip['evaluation']['reason']='AI evaluation failed: ' + str(exc)[:350] + ' Showing local estimate.'
+        finally:
+            proxy.unlink(missing_ok=True)
+    clips.sort(key=lambda c:(c['evaluation']['kind']=='ai', c['evaluation'].get('score') or 0), reverse=True)
+    for rank, clip in enumerate(clips,1): clip['evaluation']['rank']=rank
+    return 'AI evaluations rank successful reviews first; local estimates are labeled separately. Part numbers retain the original story order.'
 
 
 def review_clip_frames(job_id, job, clips):
@@ -581,6 +675,8 @@ def review_clip_frames(job_id, job, clips):
 def process_job(job_id: str, form: dict, uploaded: Path | None):
     job = JOBS / job_id; job.mkdir(parents=True, exist_ok=True)
     try:
+        if shutil.disk_usage(ROOT).free < 2 * 1024**3:
+            raise ValueError('Not enough free storage to start a video batch. Free at least 5 GB on this Mac, then retry.')
         random_count = str(form.get("count", 3)) == "random"
         random_length = str(form.get("length", 20)) == "random"
         count = random.randint(1, 6) if random_count else min(6, max(1, int(form.get("count", 3))))
@@ -591,7 +687,7 @@ def process_job(job_id: str, form: dict, uploaded: Path | None):
         use_gemini = str(form.get("use_gemini", "false")).lower() == "true"
         finish_moment = str(form.get("finish_moment", "true")).lower() == "true"
         style, hook = form.get("style", "pop"), form.get("hook", "")[:56]
-        if style not in ("pop", "clean", "none"): style = "pop"
+        if style not in ("pop", "clean", "karaoke", "none"): style = "pop"
         if style == "none": hook = ""
         framing = form.get("framing", "black")
         if framing not in ("fill", "fit", "black"): framing = "black"
@@ -660,9 +756,12 @@ def process_job(job_id: str, form: dict, uploaded: Path | None):
             if not series: clips.sort(key=lambda c: c["score"], reverse=True)
         ready = []
         for i, clip in enumerate(clips[:count], 1):
-            setstate(job_id, message=f"Building clip {i} of {min(count, len(clips))}…")
+            setstate(job_id, message=f"Building clip {i} of {min(count, len(clips))}…", progress=65 + int(29*(i-1)/min(count,len(clips))))
             part = first_part + i - 1 if series else None
             out = job / (f"ClipZura-Part-{part:02}.mp4" if series else f"ClipZura-{i:02}.mp4")
+            if str(form.get('remove_silence', 'false')).lower() == 'true':
+                clip = tighten_clip(clip, job)
+                if clip['src'].name.startswith('tight-'): sources.append(clip['src'])
             render_clip(clip, out, style, hook, framing)
             post_copy = suggest_post_copy(title, clip["words"], hook)
             if clip.get("claude_description"):
@@ -676,7 +775,7 @@ def process_job(job_id: str, form: dict, uploaded: Path | None):
                 post_copy["hashtags"].insert(0, f"#Part{part}")
             ready.append({"name": out.name, "srt": out.with_suffix(".srt").name, "seconds": round(clip["duration"]), "part": part,
                           "moment_score": moment_score(clip.get('score')),
-                          "captions": style != "none", "framing": framing, "finish_moment": finish_moment,
+                          "removed_silence": clip.get("removed_silence", 0), "captions": style != "none", "framing": framing, "finish_moment": finish_moment,
                           "complete_scenes": complete_scenes, "words": len(clip["words"]),
                           "whole_chapters": whole_chapters,
                           **{k: clip[k] for k in ("source_start", "source_end", "source_id", "segment_title", "boundary", "caption_source") if k in clip},
@@ -684,7 +783,7 @@ def process_job(job_id: str, form: dict, uploaded: Path | None):
         # Keep only the finished clips and subtitles in each job folder.
         for src in sources:
             src.unlink(missing_ok=True)
-        review_note = review_clip_frames(job_id, job, ready) if use_gemini and ready else ''
+        review_note = evaluate_exported_clips(job_id, job, ready, use_gemini, title)
         setstate(job_id, status="done", message=f"Ready · {len(ready)} clips", title=title, clips=ready,
                  review_note=review_note)
     except Exception as e:
@@ -749,7 +848,10 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK: state = STATES.get(bits[1])
             if not state:
                 f = JOBS / bits[1] / "state.json"
-                if f.exists(): state = json.loads(f.read_text())
+                if f.exists():
+                    state = json.loads(f.read_text())
+                    if state.get('status') in ('queued', 'working'):
+                        state = dict(state, status='error', message='This job was interrupted when ClipZura restarted. Start a new batch to retry.')
             if not state: self.send_bytes(b'{"error":"Job not found"}', "application/json", 404)
             else: self.send_bytes(json.dumps(with_post_copy(state, bits[1])).encode(), "application/json")
             return
@@ -911,7 +1013,7 @@ class Handler(BaseHTTPRequestHandler):
         if ctype == "multipart/form-data":
             pdict["boundary"] = pdict["boundary"].encode()
             fs = cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": self.headers["Content-Type"]}, keep_blank_values=True)
-            for key in ("url", "count", "length", "style", "hook", "framing", "series", "first_part", "series_start", "finish_moment", "complete_scenes", "whole_chapters", "use_claude", "use_gemini"):
+            for key in ("url", "count", "length", "remove_silence", "style", "hook", "framing", "series", "first_part", "series_start", "finish_moment", "complete_scenes", "whole_chapters", "use_claude", "use_gemini"):
                 if key in fs: form[key] = fs.getfirst(key, "")
             if "file" in fs and fs["file"].filename:
                 item = fs["file"]

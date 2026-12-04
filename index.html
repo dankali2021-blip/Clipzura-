@@ -79,28 +79,30 @@
           <div class="field"><label class="label" for="count">Number of clips</label><select id="count" aria-describedby="countHelp"><option value="random">Random · 1–6 clips</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><div class="tip" id="countHelp">Random picks the batch size. Short videos may produce fewer clips.</div></div>
         </div>
         <div class="grid2">
-          <div class="field"><label class="label" for="style">Caption style</label><select id="style"><option value="pop">Pop · bold yellow</option><option value="clean" selected>Clean · bold white</option><option value="none">No captions</option></select></div>
+          <div class="field"><label class="label" for="style">Caption style</label><select id="style"><option value="karaoke">Animated · word highlight</option><option value="pop">Pop · bold yellow</option><option value="clean" selected>Clean · bold white</option><option value="none">No captions</option></select></div>
           <div class="field"><label class="label" for="hook">Opening text <span style="font-weight:400;color:#7e879c">· optional</span></label><input id="hook" type="text" maxlength="56" placeholder="e.g. WAIT FOR THE REACTION" /></div>
         </div>
         <div class="field"><label class="label" for="framing">Video framing</label><select id="framing"><option value="black" selected>Cartoon Reel · black bars</option><option value="fill">TikTok fill · full screen</option><option value="fit">Fit whole video · blurred background</option></select><div class="tip" id="framingTip">Keeps the whole cartoon centered with solid black space above and below. Captions appear underneath.</div></div>
         <div class="field"><label class="label"><input id="completeScenes" type="checkbox" checked /> Find natural moments</label><div class="tip">Scan the video and choose short moments between pauses, finished lines and scene breaks. Preview the setup and payoff before posting.</div></div>
         <div class="field"><label class="label"><input id="useClaude" type="checkbox" /> Let Claude help pick moments</label><div class="tip">Sends short transcript excerpts to Anthropic for one ranking request per batch; uses your Claude account’s allowance. Claude does not watch the video. Requires Find natural moments.</div></div>
-        <div class="field"><label class="label"><input id="useGemini" type="checkbox" disabled /> Review framing and captions with Gemini</label><div class="tip" id="geminiClipTip">Checking Gemini setup…</div></div>
+        <div class="field"><label class="label"><input id="useGemini" type="checkbox" disabled /> AI score video, audio and context with Gemini</label><div class="tip" id="geminiClipTip">Checking Gemini setup…</div></div>
         <details class="field" id="geminiSetup">
-          <summary>Gemini key setup</summary>
+          <summary>Connect Gemini for frame review</summary>
           <form id="geminiConnectForm">
             <label class="label" for="geminiConnectKey">Gemini API key</label>
             <input type="password" id="geminiConnectKey" required maxlength="512" autocomplete="off" spellcheck="false" />
+            <p class="tip"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key from Google AI Studio</a></p>
             <p class="tip">The key stays in ClipZura’s memory until the app restarts.</p>
             <button type="submit" class="quiet-button">Connect Gemini</button>
             <p class="tip" id="geminiConnectStatus" role="status"></p>
           </form>
         </details>
+        <div class="field"><label class="label"><input id="removeSilence" type="checkbox"> Remove long pauses</label><div class="tip">Cuts speech gaps longer than 1.2 seconds, leaving a little breathing room. Review timing for cartoons and music.</div></div>
         <div class="field" id="wholeOptions"><label class="label"><input id="wholeChapters" type="checkbox" /> Whole chapters · longer videos</label><div class="tip">Optional: keep a full cartoon or chapter instead of short clips. This can produce videos several minutes long.</div></div>
         <div class="field" id="finishOptions"><label class="label"><input id="finishMoment" type="checkbox" checked /> Finish the moment</label><div class="tip">Continue past the target to a pause or scene change, avoiding cuts during speech. Longer moments may take more time. Review the ending before posting.</div></div>
         <div class="field"><label class="label"><input id="series" type="checkbox" /> Make a series · Part 1, Part 2, Part 3…</label><div class="tip">Consecutive clips in story order, with numbered downloads and “follow for more” descriptions.</div><div id="seriesOptions" class="grid2 hidden"><div class="field"><label class="label" for="firstPart">Starting part number</label><input id="firstPart" type="number" min="1" max="9999" value="1" /></div><div class="field"><label class="label" for="seriesStart">Start at (seconds)</label><input id="seriesStart" type="number" min="0" value="0" /><div class="tip">With complete scenes, a time inside a segment includes its beginning to preserve the setup.</div></div></div></div>
         <button id="submit" class="primary" type="button">Create my clips</button><p class="fine">Preview and download here. Use the automatic workflow above for TikTok posting.</p>
-        <div id="notice" class="notice" role="alert"></div><div id="recovery" class="copybuttons hidden"><button type="button" id="retry">Try again</button><button type="button" id="useUpload">Upload a video instead</button></div><div id="loading" class="loadingbar" aria-label="Processing"><i></i></div>
+        <div id="notice" class="notice" role="alert"></div><div id="recovery" class="copybuttons hidden"><button type="button" id="retry">Try again</button><button type="button" id="useUpload">Upload a video instead</button></div><div id="loading" class="loadingbar" role="progressbar" aria-label="Estimated processing progress" aria-valuemin="0" aria-valuemax="100"><i style="animation:none;width:0%"></i></div><p id="progressText" class="tip" role="status"></p>
       </section>
       <aside class="side">
         <section class="preview"><div class="previewhead"><strong>Built for the vertical feed</strong><span class="badge">9:16 format</span></div><div class="phone fit-preview black-preview"><div class="gameframe"><img src="/studio-assets/clip-poster.jpg" alt="A previous classic cartoon clip"></div><div class="capdemo">FIND THE <b>MOMENT</b></div><div class="watermark">clipzure</div></div></section>
@@ -114,12 +116,12 @@
       <h2 id="auto-title">Automatic clips → TikTok</h2>
       <p class="sub">Click Start once. Codex finds a long video, ClipZura makes captioned clips of random lengths from 15 seconds to 2 minutes, and Codex checks the descriptions and hashtags in TikTok before posting.</p>
       <div class="grid2">
-        <div><label class="label" for="autoCategory">What to clip</label><select id="autoCategory"><option value="cartoons">Classic cartoons · Bugs, Daffy, Porky</option><option value="gaming">Gaming · Jynxzi, Lacy, Ronaldo, Typical Gamer</option></select></div>
+        <div><label class="label" for="autoCategory">What to clip</label><select id="autoCategory"><option value="cartoons">Classic cartoons · Bugs, Daffy, Porky</option><option value="gaming">Gaming streamers · any game</option></select></div>
         <div><label class="label" for="autoCount">Clips per run</label><select id="autoCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
       </div>
       <div class="field"><label class="label" for="autoMode">When clips are ready</label><select id="autoMode"><option value="publish">Post publicly to TikTok</option><option value="drafts">Save TikTok drafts</option><option value="test">Test clipping only · no uploads</option></select></div>
       <div class="field"><label class="label"><input type="checkbox" id="autoUseClaude" checked> Let Claude help pick moments</label><p class="tip">One request per batch sends short transcript excerpts to Anthropic and uses your Claude allowance. Claude does not watch the video.</p></div>
-      <div class="field"><label class="label"><input type="checkbox" id="autoUseGemini" disabled> Review framing and captions with Gemini</label><p class="tip" id="autoGeminiTip">Checking Gemini setup…</p></div>
+      <div class="field"><label class="label"><input type="checkbox" id="autoUseGemini" disabled> AI score video, audio and context with Gemini</label><p class="tip" id="autoGeminiTip">Checking Gemini setup…</p></div>
       <button type="button" class="primary" id="autoStart">Start &amp; post to TikTok</button>
       <p class="fine">Click Start to queue a batch, then tell Codex: “Run my ClipZura batch.” Keep TikTok signed in. Background AI checks are off.</p>
       <p class="tip">Only relevant hashtags recognized by TikTok are used for posting. Hashtags do not guarantee views. If login, clip quality, or posting needs attention, the run stops visibly.</p>
@@ -174,7 +176,7 @@
   function alertMsg(text,recover=false){$('notice').textContent=text;$('notice').classList.add('show');$('recovery').classList.toggle('hidden',!recover);}
   $('retry').onclick=()=>{$('submit').click();};
   $('useUpload').onclick=()=>{setMode('upload');$('file').click();};
-  function busy(on){$('submit').disabled=on;$('submit').textContent=on?'Making your clips…':'Create my clips';$('loading').classList.toggle('show',on);$('results').classList.remove('show')}
+  function busy(on){$('progressText').textContent=on?'Starting…':'';$('submit').disabled=on;$('submit').textContent=on?'Making your clips…':'Create my clips';$('loading').classList.toggle('show',on);$('results').classList.remove('show')}
   $('series').onchange=()=>{$('seriesOptions').classList.toggle('hidden',!$('series').checked);};
   function updateSelection(){$('finishOptions').classList.toggle('hidden',$('completeScenes').checked);$('wholeOptions').classList.toggle('hidden',!$('completeScenes').checked);}
   $('completeScenes').onchange=updateSelection;
@@ -197,11 +199,11 @@
       body=new FormData();body.append('file',file);
     }
     body.append('complete_scenes',String($('completeScenes').checked));body.append('use_claude',String($('useClaude').checked));body.append('whole_chapters',String($('wholeChapters').checked));body.append('finish_moment',String($('finishMoment').checked));body.append('series',String($('series').checked));body.append('first_part',$('firstPart').value||'1');body.append('series_start',$('seriesStart').value||'0');body.append('framing',$('framing').value);body.append('length',$('length').value);body.append('count',$('count').value);body.append('style',$('style').value);body.append('hook',$('style').value==='none'?'':$('hook').value.trim());busy(true);
-    body.append('use_gemini',String($('useGemini').checked));
+    body.append('remove_silence',String($('removeSilence').checked));body.append('use_gemini',String($('useGemini').checked));
     try{const res=await fetch('/api/jobs',{method:'POST',headers:{'X-ClipZura-Nonce':autoNonce},body});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not start this clip batch.');jobId=data.id;history.replaceState(null,'','?job='+jobId);poller=setInterval(checkJob,1400);checkJob();}
     catch(e){busy(false);alertMsg(e.message||'Could not reach the local ClipZura app. Close and reopen it, then try again.');}
   };
-  async function checkJob(){if(!jobId)return;try{const r=await fetch('/api/'+jobId);const d=await r.json();if(d.status==='error'){clearInterval(poller);busy(false);alertMsg(d.message||'This video could not be processed.',true);return;}$('submit').textContent=d.message||'Making your clips…';if(d.status==='done'){clearInterval(poller);busy(false);render(d);}}catch(e){clearInterval(poller);busy(false);alertMsg('Lost connection to the local clip job. Refresh the page and try again.');}}
+  async function checkJob(){if(!jobId)return;try{const r=await fetch('/api/'+jobId);const d=await r.json();if(d.status==='error'){clearInterval(poller);busy(false);alertMsg(d.message||'This video could not be processed.',true);return;}const percent=Math.max(0,Math.min(100,Number(d.progress)||0));$('loading').setAttribute('aria-valuenow',percent);$('loading').querySelector('i').style.width=percent+'%';$('progressText').textContent=percent+'% · estimated stage progress';$('submit').textContent=d.message||'Making your clips…';if(d.status==='done'){clearInterval(poller);busy(false);render(d);}}catch(e){clearInterval(poller);busy(false);alertMsg('Lost connection to the local clip job. Refresh the page and try again.');}}
   function addPostCopy(card,c,i){
     const box=document.createElement('section');box.className='postcopy';
     const hint=document.createElement('p');hint.className='sub';hint.textContent='Posting draft · based on this clip. Edit before posting; add any required sponsor tags and disclosure.';
@@ -234,6 +236,20 @@
     }
     card.append(details);
   }
+  function addEvaluation(card,clip){
+    const e=clip.evaluation||{kind:'local',score:clip.moment_score,reason:'Legacy local estimate; this clip has not been evaluated by AI.'};
+    const box=document.createElement('section');box.className='evaluation';
+    const label=document.createElement('strong');label.textContent=(e.kind==='ai'?'AI score':'Local estimate')+': '+(e.score==null?'Unavailable':e.score+'/100');box.append(label);
+    const note=text=>{const p=document.createElement('p');p.className='tip';p.textContent=text;box.append(p);};
+    note(e.reason);
+    if(e.kind==='ai'){
+      const names={hook:'Hook strength',entertainment:'Entertainment',emotion_humor:'Emotion / humor',viral_potential:'Viral potential',pacing:'Pacing / retention',quality:'Audio / visual quality'};
+      const maxima={hook:25,entertainment:20,emotion_humor:20,viral_potential:15,pacing:10,quality:10};
+      for(const [key,value] of Object.entries(e.breakdown))note(names[key]+': '+value+'/'+maxima[key]);
+      note('Improve: '+e.improvements);note('Recommended trim: '+e.start.toFixed(1)+'–'+e.end.toFixed(1)+'s within this clip');note('Best platform: '+e.platform);note(e.model+' · '+e.limitations);
+    }
+    card.append(box);
+  }
   function addClipEditor(card, clip, video) {
     const editor=document.createElement('details');editor.className='clip-editor';
     const summary=document.createElement('summary');summary.textContent='Edit this clip';editor.append(summary);
@@ -263,7 +279,7 @@
     editor.append(controls,preview,exportButton,result);
     const note=document.createElement('p');note.className='tip';note.textContent='Trim and center zoom the rendered video. The original clip stays intact; captions are already burned into it.';editor.append(note);card.append(editor);
   }
-  function render(d){$('results').classList.add('show');$('resultSub').textContent=`${d.clips.length} ${d.clips.length===1?'clip':'clips'} from ${d.title||'your video'} · review your clips before posting.`;if(d.selector_note)$('resultSub').textContent+=' '+d.selector_note;else if(d.selector)$('resultSub').textContent+=' Selected by '+d.selector+'.';if(d.review_note)$('resultSub').textContent+=' '+d.review_note;$('resultList').replaceChildren();d.clips.forEach((c,i)=>{const card=document.createElement('article');card.className='clip';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=`/media/${jobId}/${encodeURIComponent(c.name)}`;const title=document.createElement('div');title.className='cliptitle';title.textContent=c.part?`Part ${c.part}`:`Clip ${i+1}`;const meta=document.createElement('div');meta.className='meta';meta.textContent=`${c.seconds}s · ${c.framing==='black'?'Black bars · ':c.framing==='fill'?'TikTok fill · ':''}${c.captions===false?'No captions':c.words+' caption words'}`;const actions=document.createElement('div');actions.className='actions';const mp4=document.createElement('a');mp4.href=v.src;mp4.download=c.name;mp4.textContent='Download MP4';const srt=document.createElement('a');srt.href=`/media/${jobId}/${encodeURIComponent(c.srt)}`;srt.download=c.srt;srt.className='secondary';srt.textContent=c.captions===false?'Download transcript':'Download captions';actions.append(mp4,srt);card.append(v,title,meta);if(c.moment_score!=null){const score=document.createElement('div');score.className='moment-score';score.textContent=`Moment score ${c.moment_score}/100 · local selection estimate, not predicted views`;card.append(score);}if(c.boundary){const detail=document.createElement('p');detail.className='sub';const stamp=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;detail.textContent=`${c.segment_title?c.segment_title+' · ':''}${c.boundary} · Source ${stamp(c.source_start)}–${stamp(c.source_end)}`;card.append(detail);}card.append(actions);addClipEditor(card,c,v);if(c.visual_review)addVisualReview(card,c.visual_review);addPostCopy(card,c,i);$('resultList').append(card);});$('results').scrollIntoView({behavior:'smooth',block:'start'});}
+  function render(d){$('results').classList.add('show');$('resultSub').textContent=`${d.clips.length} ${d.clips.length===1?'clip':'clips'} from ${d.title||'your video'} · review your clips before posting.`;if(d.selector_note)$('resultSub').textContent+=' '+d.selector_note;else if(d.selector)$('resultSub').textContent+=' Selected by '+d.selector+'.';if(d.review_note)$('resultSub').textContent+=' '+d.review_note;$('resultList').replaceChildren();d.clips.forEach((c,i)=>{const card=document.createElement('article');card.className='clip';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=`/media/${jobId}/${encodeURIComponent(c.name)}`;const title=document.createElement('div');title.className='cliptitle';title.textContent=c.part?`Part ${c.part}`:`Clip ${i+1}`;const meta=document.createElement('div');meta.className='meta';meta.textContent=`${c.seconds}s · ${c.framing==='black'?'Black bars · ':c.framing==='fill'?'TikTok fill · ':''}${c.captions===false?'No captions':c.words+' caption words'}`;const actions=document.createElement('div');actions.className='actions';const mp4=document.createElement('a');mp4.href=v.src;mp4.download=c.name;mp4.textContent='Download MP4';const srt=document.createElement('a');srt.href=`/media/${jobId}/${encodeURIComponent(c.srt)}`;srt.download=c.srt;srt.className='secondary';srt.textContent=c.captions===false?'Download transcript':'Download captions';actions.append(mp4,srt);card.append(v,title,meta);addEvaluation(card,c);if(c.boundary){const detail=document.createElement('p');detail.className='sub';const stamp=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;detail.textContent=`${c.segment_title?c.segment_title+' · ':''}${c.boundary} · Source ${stamp(c.source_start)}–${stamp(c.source_end)}`;card.append(detail);}card.append(actions);addClipEditor(card,c,v);if(c.visual_review)addVisualReview(card,c.visual_review);addPostCopy(card,c,i);$('resultList').append(card);});$('results').scrollIntoView({behavior:'smooth',block:'start'});}
 
   const autoNonce='__AUTOMATION_NONCE__';
   let autoActive=false;
@@ -281,8 +297,9 @@
     try {
       await autoRequest('/api/gemini/connect',{api_key:connectKey.value.trim()});
       connectKey.value='';
-      status.textContent='Gemini connected. You can now turn on frame review.';
       await refreshAuto();
+      $('useGemini').checked=true;
+      status.textContent='Gemini connected. Frame review is enabled for your next clip batch.';
     } catch(error) {
       status.textContent=error.message;
     } finally {
@@ -299,12 +316,13 @@
     for(const [option, tip] of [['useGemini','geminiClipTip'],['autoUseGemini','autoGeminiTip']]){
       $(option).disabled=!d.gemini_review_ready;
       $(tip).textContent=d.gemini_review_ready
-        ? 'Sends up to three sample frames per clip to Google in one request and uses your Gemini quota.'
-        : 'Open Gemini key setup in Clip Studio to enable frame review.';
+        ? 'Sends each complete clip as a compressed video with audio and transcript to Google. One AI evaluation per clip uses your Gemini quota.'
+        : 'Gemini is disconnected. Connect your key below to enable frame review.';
+      if(!d.gemini_review_ready){const link=document.createElement('button');link.type='button';link.className='quiet-button';link.textContent='Connect Gemini';link.onclick=()=>{$('geminiSetup').open=true;$('geminiSetup').scrollIntoView({block:'center',behavior:'smooth'});connectKey.focus();};$(tip).append(' ',link);}
     }
     $('autoMode').options[0].textContent='Post publicly to @'+d.account;
-    const manual=d.worker.mode==='manual';
-    autoActive=d.runs.some(x=>['queued','working'].includes(x.status));$('autoStart').disabled=autoActive||(!manual&&!d.worker.connected);
+    const manual=d.worker.mode!=='automatic';
+    autoActive=d.runs.some(x=>['queued','working'].includes(x.status));$('autoStart').disabled=autoActive;autoButton();if(autoActive)$('autoStart').textContent='Batch already queued · see status below';
     $('autoMessage').textContent=manual?'Manual start · background AI checks are off. After clicking Start, tell Codex: “Run my ClipZura batch.”':d.worker.connected?`Codex worker connected · checks Start requests every ${d.pickup_minutes} minutes${d.worker.last_checked_at?' · last check '+new Date(d.worker.last_checked_at).toLocaleTimeString():''}.`:'The Codex queue worker is not connected yet. Manual clipping below is available.';
     $('autoRuns').replaceChildren();
     for(const run of d.runs.slice(0,5)){

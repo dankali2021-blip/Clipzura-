@@ -19,7 +19,7 @@ ID = re.compile(r'^[a-f0-9]{24}$')
 TAG = re.compile(r'^#[A-Za-z0-9_]{2,50}$')
 ACTIVE = {'queued', 'working'}
 CATEGORIES = {'cartoons': 'Classic Bugs Bunny, Daffy Duck and Porky Pig cartoons',
-              'gaming': 'Jynxzi, Lacy, Stable Ronaldo or Typical Gamer gaming'}
+              'gaming': 'Gaming streamers playing any game'}
 
 
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
